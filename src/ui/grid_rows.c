@@ -64,12 +64,38 @@ static uint8_t num_int_text(const uint8_t *b, char *out)
 #endif
 
 #define LAY_MAX 80
-static uint8_t lay_n;                   /* the visible columns: */
+uint8_t lay_n;                          /* the visible columns: */
 static uint8_t lay_col[LAY_MAX];        /* sheet column (< 256), */
-static uint8_t lay_x[LAY_MAX];          /* screen x, */
-static uint8_t lay_w[LAY_MAX];          /* the width drawn */
+uint8_t lay_x[LAY_MAX];                 /* screen x, */
+uint8_t lay_w[LAY_MAX];                 /* the width drawn (also */
+                                        /* platform/gridln_veranda.s's) */
 static cell_style_t sc_st[X16S_MAX_STYLES];
 static uint8_t sc_ok[X16S_MAX_STYLES];  /* sc_st[i] read this redraw */
+
+/* Grid lines (screen.h's scr_glines): each data row's dots once its
+ * cells are drawn (gl_row). Turned off, the cells are drawn again whole
+ * (Veranda: their characters in the screen's shadow made 0, which no glyph
+ * is, so every card is drawn and its dots go with it). */
+#ifdef X16S_VERANDA
+void __fastcall__ gl_row(uint8_t y);    /* platform/gridln_veranda.s */
+void gl_check(void);
+extern uint8_t scr_glfull;              /* shadow_veranda.s */
+#  define gl_done() (scr_glfull = 0)
+#else
+#  define gl_check()
+#  define gl_done()
+static void gl_row(uint8_t y)
+{
+    uint8_t i, x, k;
+
+    if (!scr_glines)
+        return;
+    for (i = 0; i < lay_n; ++i)
+        for (x = lay_x[i], k = 0; k < lay_w[i]; ++k)
+            screen_host_gline((uint8_t)(x + k), y,
+                              (uint8_t)(k ? SCREEN_G_B : SCREEN_G_B | SCREEN_G_L));
+}
+#endif
 
 static void layout(void)
 {
@@ -88,6 +114,7 @@ static void layout(void)
     }
     lay_n = n;
     memset(sc_ok, 0, sizeof sc_ok);
+    gl_check();
 }
 
 static const cell_style_t *style_of(uint8_t id)
@@ -320,6 +347,7 @@ static void render_row(uint8_t sy)
             screen_border(rx, cl_y, rw, 0);
         screen_fill(rx, cl_y, rw, ' ', rc);
     }
+    gl_row(cl_y);
 }
 
 /* The column letters, the cursor's highlighted, in at most three runs. */
@@ -366,6 +394,7 @@ void far_grid(void)
     layout();
     for (sy = 0; sy < grid.grid_rows; ++sy)
         render_row(sy);
+    gl_done();                          /* every row's grid lines drawn */
 }
 
 /* Repaint just the cell at (far_row, far_col), if it is on screen. The
@@ -391,6 +420,7 @@ void far_repaint(void)
     cl_c = cell_color(far_row, far_col);
     cl_rec = wb_get(far_row, far_col, &rec) ? &rec : 0;
     render_cell_rec();
+    gl_row(cl_y);
 }
 
 void far_rowhdr(void)

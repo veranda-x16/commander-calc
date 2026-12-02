@@ -328,7 +328,7 @@ for r in r49 master; do
 		|| fail "$d: the saved workbook is not in its folder"
 	grep -q "^Household Accounts 2024/Budget copy with a long name.X16S " "$d/ls.txt" \
 		|| fail "$d: Save as did not write \"Budget copy with a long name.X16S\" in its folder"
-	grep -q -i "CMDRCALC.TMP" "$d/ls.txt" && fail "$d: Save left its temporary file: $(grep -i CMDRCALC "$d/ls.txt")"
+	grep -q -i "~CALC.TMP\|~BAK.TMP" "$d/ls.txt" && fail "$d: Save left its temporary file: $(grep -i "~CALC.TMP\|~BAK.TMP" "$d/ls.txt")"
 	ok "$d ($r ROM): from /DOCUMENTS up to the top folder, into \"Household Accounts 2024\" and \"Older years\" and back; five workbooks opened (36 characters, spaces; the top folder's too; a copy saved as \"Budget copy with a long name\", .X16S added, and opened again) with equal cells; Save wrote it back in its folder"
 done
 

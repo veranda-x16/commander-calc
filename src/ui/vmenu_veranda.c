@@ -2,7 +2,8 @@
  *
  * Veranda's menus in GEOS's tables, in place of the X16 build's own menu
  * bar (menu_run(), which Veranda does without). The six menus and their
- * 37 items are the X16 build's (menu.c), each item the grid_key() code it
+ * 37 items are the X16 build's (menu.c), and View (Grid lines: Veranda
+ * Calc's own), each item the grid_key() code it
  * has always stood for: choosing one is that key (main_veranda.c,
  * vm_act). The tables are made here, in the overlay, into the resident
  * vm_buf: the bar once, a sub menu each time its title is chosen
@@ -15,6 +16,7 @@
 #include "menu.h"
 #include "grid.h"
 #include "../platform/banked_ram.h"
+#include "screen.h"                     /* scr_glines */
 #include <veranda.h>
 #include <string.h>
 
@@ -22,7 +24,7 @@
 #pragma rodata-name (push, "OVL14RO")
 #pragma bss-name (push, "OVL14BSS")
 
-static const char T_all[] = "Veranda Calc\0File\0Edit\0Layout\0Data\0Chart\0Sheet";
+static const char T_all[] = "Veranda Calc\0File\0Edit\0View\0Layout\0Data\0Chart\0Sheet";
 
 /* Each menu: its labels, each followed by its 0 and its code; an empty
  * label ends it. The codes are menu.c's tables'.
@@ -31,30 +33,37 @@ static const char T_all[] = "Veranda Calc\0File\0Edit\0Layout\0Data\0Chart\0Shee
  * group (the kernel draws a dotted line above it; the byte is not drawn),
  * and a TAB puts the item's key at the list's right (the classic look
  * ignores the "\x1f" and shows the TAB as a space). The keys are the
- * program's own. */
+ * program's own (keymap_veranda.c; the F-keys of the X16 build stay as
+ * the same commands' other keys). */
 #define G "\x1f"
 static const char M_calc[] =
     "About Veranda Calc...\0"     "\x00"    /* 0: vm_act's About */
     G "Desk accessory...\0"       "\x80"    /* VM_DESK */
     "";
 static const char M_file[] =
-    "New\tF1\0"                   "\x85"
-    "Open...\tF3\0"               "\x86"
-    G "Save\tF4\0"                "\x8A"
-    "Save as...\tF6\0"            "\x8B"
+    "New\tCtrl N\0"               "\x85"
+    "Open...\tCtrl O\0"           "\x86"
+    G "Save\tCtrl S\0"            "\x8A"
+    "Save as...\tCtrl Shift S\0"  "\x8B"
     G "Import...\tF7\0"           "\x88"
     "Export...\tF8\0"             "\x8C"
-    G "Quit\tF9\0"                "\x10"
+    G "Quit\tCtrl Q\0"            "\x10"
     "";
 static const char M_edit[] =
     "Edit cell\tF2\0"             "\x89"
     G "Select\tCtrl A\0"          "\x01"
     "Copy\tCtrl C\0"              "\x03"
     "Paste\tCtrl V\0"             "\x16"
-    G "Undo\tF5\0"                "\x87"
+    G "Undo\tCtrl Z\0"            "\x87"
     "Clear\tDel\0"                "\x14"
     G "Find...\tCtrl F\0"         "\x06"
     "Replace...\0"                "\x9F"
+    "";
+/* View: one item, "* " before it while it is on (Veranda's way of showing
+ * a checked item: the UI font has no check mark; vmenu_fill leaves it out
+ * while it is off); no key (Ctrl G is Find again in Veranda's programs) */
+static const char M_view[] =
+    "* Grid lines\0"              "\xEF"    /* grid.c's K_GRIDLN */
     "";
 static const char M_layout[] =
     "Insert row\0"                "\xF8"
@@ -87,7 +96,7 @@ static const char M_sheet[] =
     "Delete\0"                    "\xF3"
     "";
 static const char *const menus[VM_TITLES] = {
-    M_calc, M_file, M_edit, M_layout, M_data, M_chart, M_sheet
+    M_calc, M_file, M_edit, M_view, M_layout, M_data, M_chart, M_sheet
 };
 
 /* a menu table's head: top, bottom, left, right, flags */
@@ -170,10 +179,12 @@ void vmenu_start(void)
 void vmenu_fill(uint8_t m)
 {
     const char *p = menus[m];
-    char *s = (char *)vm_buf + VM_STR + 48;
+    char *s = (char *)vm_buf + VM_STR + VM_TSTR;
     uint8_t n = 0;
     uint16_t w, wmax = 0, left = (uint16_t)vm_buf[VM_X + m] << 1;
 
+    if (m == VM_VIEW && !scr_glines)
+        p += 2;                         /* View > Grid lines, off: no "* " */
     UseFont(FONT_UI);
     while (*p) {
         item(vm_buf + VM_SUB + 7 + 5 * n, s, MENU_ACTION, vm_act);
@@ -206,12 +217,14 @@ void vmenu_about(void)
 
 /* --- start-up -------------------------------------------------------- */
 
-/* In the start-up overlay (OVL_CHARTOUT), with the heap below: the menu
- * overlay is full (Look 3's menu groups and keys took its last bytes).
- * main_veranda.c maps it for screen_init, vr_heap and vr_status. */
-#pragma code-name (push, "OVERLAY16")
-#pragma rodata-name (push, "OVL16RO")
-#pragma bss-name (push, "OVL16BSS")
+/* In the start-up overlay (OVL_FREF: rewriting formulas' references,
+ * which has room), with the heap below: the menu overlay is full (Look 3's
+ * menu groups and keys took its last bytes), and OVL_CHARTOUT's bank, where
+ * they were, has the grid's rows (and View > Grid lines).
+ * main_veranda.c maps it for screen_init, vr_heap, vr_status and vr_doc. */
+#pragma code-name (push, "OVERLAY17")
+#pragma rodata-name (push, "OVL17RO")
+#pragma bss-name (push, "OVL17BSS")
 
 extern uint8_t calc_heap_first, calc_heap_banks;
 extern uint16_t bankmem_top;            /* bankmem_veranda.c */
@@ -239,8 +252,7 @@ void vr_status(void)
 }
 
 /* The heap, in the start-up overlay with screen_init (main_veranda.c maps
- * OVL_CHARTOUT for both: the chart's .BMP writer is in ui/chart.c on
- * Veranda, and the menu overlay is full) */
+ * OVL_FREF for both: the menu overlay is full) */
 
 #define DA_BANKS 22
 

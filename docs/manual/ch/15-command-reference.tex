@@ -579,8 +579,9 @@ Writes the workbook in \ccprod's own \fname{.X16S} format.
 \item If the workbook already has a name it is saved under that name with no
 dialogue. Otherwise you are asked for one.
 \item \textbf{Always writes \fname{.X16S}}, whatever extension the name has.
-\item The save is atomic: written to \fname{CMDRCALC.TMP}, verified, and only
-then renamed over the old file.
+\item The save is atomic: written to \fname{\textasciitilde CALC.TMP}, verified, and only
+then given the old file's name (the old file renamed \fname{\textasciitilde BAK.TMP}
+meanwhile, and deleted after).
 \item Needs room on the card for two copies of the workbook.
 \item Nothing is shown on success; the status line changes from \msg{MODIF}
 back to \msg{READY}.

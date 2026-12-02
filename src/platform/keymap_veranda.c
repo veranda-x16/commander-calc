@@ -29,13 +29,37 @@ static const uint8_t keymap[] = {
     0
 };
 
+/* Ctrl + a letter (Veranda's common keys, its DECISIONS V520): the
+ * commands the menus show, as their F-keys' codes; Ctrl+A, C, V, F as
+ * they are (grid.c's K_SELECT, K_COPY, K_PASTE, K_FIND), Ctrl+B bold;
+ * any other is no key (its code would be another key's to the grid:
+ * Ctrl+P was F9, Quit). */
+static const uint8_t ctrlmap[] = {
+    'N' - 64, 0x85,     'O' - 64, 0x86,     'S' - 64, 0x8A,
+    'Z' - 64, 0x87,     'Q' - 64, 0x10,     'B' - 64, 0x9C,
+    'A' - 64, 0x01,     'C' - 64, 0x03,     'V' - 64, 0x16,
+    'F' - 64, 0x06,     0
+};
+
+static uint8_t ctrl_key(uint8_t k, uint8_t m)
+{
+    const uint8_t *p;
+
+    if (k == 'S' - 64 && (m & 1))
+        return 0x8B;                    /* Shift+Ctrl+S: Save as */
+    for (p = ctrlmap; *p; p += 2)
+        if (*p == k)
+            return p[1];
+    return 0;
+}
+
 /* A GEOS key code (keyData, keyDataMods) as grid.c's code; 0: none. */
 static uint8_t calc_key(uint8_t k, uint8_t m)
 {
     const uint8_t *p;
 
-    if ((m & 2) && k >= 1 && k <= 26)   /* Ctrl + a letter */
-        return k == 2 ? 0x9C : k;       /* Ctrl+B: bold (keyboard_x16.c) */
+    if ((m & (2 | KEYM_ARROW)) == 2 && k >= 1 && k <= 26)
+        return ctrl_key(k, m);          /* Ctrl + a letter (an arrow with Ctrl: the arrow) */
     if (k >= 0x20 && k < 0x7F)
         return k;
     if (k == BACKSPACE)

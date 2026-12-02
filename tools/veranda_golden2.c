@@ -16,7 +16,7 @@
  * (at each 'L' the screen too, to screen<n>.txt), then repaints the grid
  * and writes the screen to stdout (as
  * tools/veranda_golden.c, and a fourth field: each character's borders,
- * SCREEN_B_* in hex) and the log lines (LOG, CELL, CURSOR, SHEETS,
+ * SCREEN_B_* in hex, and a fifth: its grid lines, SCREEN_G_*) and the log lines (LOG, CELL, CURSOR, SHEETS,
  * WIDTH B) once more to stderr.
  *
  *   make build/host/veranda_golden2; build/host/veranda_golden2 > golden.txt 2> cells.txt
@@ -74,7 +74,8 @@ static void host_log(void)
 }
 
 /* the text grid: per line 80 characters, a tab, 80 attributes in hex, a
- * tab, 80 bold digits, a tab, 80 border digits (tools/check_veranda.py) */
+ * tab, 80 bold digits, a tab, 80 border digits, a tab, 80 grid lines'
+ * digits (SCREEN_G_*: tools/check_veranda.py) */
 static void put_screen(FILE *f)
 {
     uint8_t x, y;
@@ -89,6 +90,9 @@ static void put_screen(FILE *f)
         fputc('\t', f);
         for (x = 0; x < 80; ++x)
             fputc("0123456789ABCDEF"[screen_host_border(x, y) & 15], f);
+        fputc('\t', f);
+        for (x = 0; x < 80; ++x)
+            fputc('0' + screen_host_glines(x, y), f);
         fputc('\n', f);
     }
 }

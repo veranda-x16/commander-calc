@@ -86,10 +86,13 @@ accept it.
 complete and verified. A save goes:
 
 \begin{ccprocedure}[What a save actually does]
-\item Write the whole workbook to a temporary file, \fname{CMDRCALC.TMP}.
+\item Write the whole workbook to a temporary file, \fname{\textasciitilde CALC.TMP}.
 \item Read it back and check its checksum.
-\item Only then delete the old file and rename the temporary one into its
-place.
+\item Rename the old file \fname{\textasciitilde BAK.TMP}, rename the temporary one into
+its place, and only then delete \fname{\textasciitilde BAK.TMP}. If the new name cannot
+be given, the old file gets its name back and the new workbook stays in
+\fname{\textasciitilde CALC.TMP}; if the old file cannot be deleted (it is read-only), it
+stays the workbook, and the new one stays in \fname{\textasciitilde CALC.TMP}.
 \end{ccprocedure}
 
 If anything fails --- a full card, a bad sector, the power going off --- the

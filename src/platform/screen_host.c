@@ -22,6 +22,10 @@ static uint8_t bold_mode;
  * on a layer of its own; here it is a second plane the tests can read. */
 static uint8_t borders[MAX_ROWS][MAX_COLS];
 static uint8_t border_on;
+/* The grid lines' dots each character position shows (SCREEN_G_*): what
+ * Veranda Calc's bitmap has there (ui/screen.h, scr_glines). */
+static uint8_t glines[MAX_ROWS][MAX_COLS];
+uint8_t scr_glines = 1;
 static uint8_t cols = 80, rows = 60;
 
 void screen_host_init(uint8_t c, uint8_t r)
@@ -52,6 +56,7 @@ void screen_put(uint8_t x, uint8_t y, char ch, color_t c)
     chars[y][x] = ch;
     colors[y][x] = c;
     bolds[y][x] = bold_mode;
+    glines[y][x] = 0;                   /* (the card drawn whole) */
 }
 
 void screen_fill(uint8_t x, uint8_t y, uint8_t len, char ch, color_t c)
@@ -110,12 +115,14 @@ void screen_scroll(uint8_t y0, uint8_t y1, uint8_t up)
         memcpy(colors[to], colors[from], cols);
         memcpy(bolds[to], bolds[from], cols);
         memcpy(borders[to], borders[from], cols);
+        memcpy(glines[to], glines[from], cols);
     }
     gone = up ? y1 : y0;                /* (what the machine leaves there: */
     memset(chars[gone], '?', cols);     /* anything; the grid draws it) */
     memset(colors[gone], 0, cols);
     memset(bolds[gone], 0, cols);
     memset(borders[gone], 0, cols);
+    memset(glines[gone], 0, cols);
 }
 
 void screen_recolor(uint8_t x, uint8_t y, uint8_t len, color_t c)
@@ -184,4 +191,15 @@ void screen_bold(uint8_t on) { bold_mode = (uint8_t)(on != 0); }
 uint8_t screen_host_bold(uint8_t x, uint8_t y)
 {
     return in_range(x, y) ? bolds[y][x] : 0;
+}
+
+void screen_host_gline(uint8_t x, uint8_t y, uint8_t bits)
+{
+    if (in_range(x, y))
+        glines[y][x] |= bits;
+}
+
+uint8_t screen_host_glines(uint8_t x, uint8_t y)
+{
+    return in_range(x, y) ? glines[y][x] : 0;
 }

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Veranda Calc's screen against the host build's (tools/gate_veranda.sh).
 
-usage: check_veranda.py <dump.bin> <golden.txt> <rom.bin>
+usage: check_veranda.py <dump.bin> <golden.txt> <rom.bin> [lines|nolines]
 
 dump.bin: x16emu's dump (-dump V) after the session; golden.txt: the host
 build's text grid after the same keys (tools/veranda_golden.c, built with
 -DX16S_LOOK2: per line 80 characters, a tab, 80 attribute bytes in hex, a
 tab, 80 digits: 1 bold; optionally a tab and 80 hex digits: the borders,
 SCREEN_B_* -- L 1, R 2, T 4, B 8 -- drawn over the glyph on the card's
-edges; 57 lines). The grid's row y is card row y + 3 (rows 0-1 are
+edges; optionally a tab and 80 digits: the grid lines' dots, SCREEN_G_*
+-- B 1: pixels 2 and 6 of the card's bottom pixel row, L 2: pixel 0 of
+its pixel rows 2 and 6 (src/platform/gridln_veranda.s); 57 lines). The grid's row y is card row y + 3 (rows 0-1 are
 Veranda's menu bar, 2-3 the title band), and its row 0 (the X16 build's
 own menu bar) is not drawn. Each of the 80 x 56 cells is drawn as Veranda
 Calc draws it (src/platform/screen_veranda.c): the glyph from the X16
@@ -27,7 +29,9 @@ Veranda Look 2 (Veranda's DECISIONS V74, V77, V79; check_look):
     Sunroom: the mist, 3), a line under it (y 31), a title in it; the grid's
     cursor in the theme's highlight (Sunroom's sky, 5);
   - the status bar's second card row (59): the chrome.
-Exit 1 on a difference.
+"lines": the golden must have the grid lines' dots (View > Grid lines on),
+"nolines": none (off); either way the screen must have exactly the
+golden's. Exit 1 on a difference.
 """
 import sys
 
@@ -99,19 +103,21 @@ def check_look(v, accent=ACCENT):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5) or sys.argv[4:] not in ([], ['lines'], ['nolines']):
         sys.exit(__doc__)
     v = open(sys.argv[1], 'rb').read()
     lines = open(sys.argv[2], encoding='latin-1').read().split('\n')
     rom = open(sys.argv[3], 'rb').read()
     font = rom[6 * 16384 + 0x800:6 * 16384 + 0x1000]
     bad_glyph, bad_paper = [], []
+    dots = 0
     rows = len([l for l in lines if l])
     for y in range(1, rows):
         f = lines[y].split('\t')
         text, attrs = f[0], f[1]
         bold = f[2] if len(f) > 2 else '0' * 80
         bord = f[3] if len(f) > 3 else '0' * 80
+        gl = f[4] if len(f) > 4 else '0' * 80
         for x in range(80):
             ch = ord(text[x]) & 0x7F
             if ch < 0x20:
@@ -129,6 +135,16 @@ def main():
                 if b & 8:
                     w[7] = 0xFF
                 want = bytes(w)
+            g = int(gl[x])                      # the grid lines' dots, over both
+            if g:
+                w = list(want)
+                if g & 1:
+                    w[7] |= 0x22
+                if g & 2:
+                    w[2] |= 0x80
+                    w[6] |= 0x80
+                want = bytes(w)
+            dots += g != 0
             got = bytes(v[((y + TOPROW) * 8 + r) * 80 + x] for r in range(8))
             if got != want:
                 bad_glyph.append((x, y, text[x]))
@@ -147,8 +163,16 @@ def main():
           'the status bar\'s chrome%s' % ('ok   ' if not look else 'FAIL ', ACCENT,
                                            '' if not look else ' (%s)' % '; '.join(look[:4])))
     ok = bar and not look and not bad_glyph and not bad_paper
-    print('%s  the grid: %d cells, glyphs equal the host build\'s text drawn with the ROM\'s font%s'
-          % ('ok   ' if not bad_glyph else 'FAIL ', 80 * (rows - 1), '' if not bad_glyph else ' (%d differ: %s)' % (len(bad_glyph), bad_glyph[:8])))
+    if sys.argv[4:]:
+        want = sys.argv[4] == 'lines'
+        good = (dots > 0) == want
+        print('%s  View > Grid lines %s: the grid\'s dots %s' % ('ok   ' if good else 'FAIL ', 'on' if want else 'off',
+              'drawn on %d cells' % dots if dots else 'on no cell'))
+        ok = ok and good
+    print('%s  the grid: %d cells, glyphs equal the host build\'s text drawn with the ROM\'s font, '
+          'the grid lines\' dots on %d of them%s'
+          % ('ok   ' if not bad_glyph else 'FAIL ', 80 * (rows - 1), dots,
+             '' if not bad_glyph else ' (%d differ: %s)' % (len(bad_glyph), bad_glyph[:8])))
     print('%s  the grid: every cell\'s paper colour is its attribute\'s%s'
           % ('ok   ' if not bad_paper else 'FAIL ', '' if not bad_paper else ' (%d differ: %s)' % (len(bad_paper), bad_paper[:8])))
     sys.exit(0 if ok else 1)

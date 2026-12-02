@@ -35,8 +35,16 @@ in white, joined to its sheet) and the \textbf{status bar}: \textsf{READY},
 cursor, a selected block and the headers of the cursor's row and column
 are in the selection colour, light blue. The menu bar and the title band
 take four card rows, so the grid has three rows fewer than on the plain
-X16. Cell borders are drawn as lines on the edges of the cells. Dark mode
-(Veranda's Preferences) gives the same screen on Veranda's dark palette.
+X16. Light dotted \textbf{grid lines} mark where the cells are: one under
+each row of cells and one at the left edge of each column, a dot in every
+four pixels, so the cells show without crowding the figures.
+\menupath{View > Grid lines} turns them off and on again; they are on
+when Veranda Calc starts, and the choice lasts until it quits (Veranda
+Calc keeps no settings file). Cell borders are drawn as solid lines on the
+edges of the cells, over the grid lines. Text and figures stay within
+their own cell, as on the plain X16, so no grid line runs through them.
+Dark mode (Veranda's Preferences) gives the same screen on Veranda's dark
+palette, the grid lines in its light ink.
 
 \section{Menus and dialog boxes}
 
@@ -47,7 +55,10 @@ accessories installed with the applications (Preferences, the
 Calculator, the Note Pad) over the workbook. Then \menupath{File},
 \menupath{Edit}, \menupath{Layout}, \menupath{Data}, \menupath{Chart} and
 \menupath{Sheet}, as on the plain X16; the keys shown beside the items
-work as before. Every question --- Find, Replace, a column width, a
+work as before. Between \menupath{Edit} and \menupath{Layout} is
+\menupath{View}, which only Veranda Calc has: \menupath{Grid lines}
+shows a star (\textsf{* Grid lines}) while the grid lines are on, and
+choosing it turns them off or on. It has no key. Every question --- Find, Replace, a column width, a
 sheet's name, ``discard unsaved changes?'' --- is a Veranda dialog box with
 buttons; \key{RETURN} answers OK.
 

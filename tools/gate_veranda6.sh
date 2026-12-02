@@ -85,7 +85,7 @@ run() {
 # into view drawn) against the host build's at the same point
 run "$OUT/cvt/stop1.cvt" "$OUT/scroll"
 [ "$(tr -d '\r' < "$OUT/scroll/console.txt" | grep -a -c "^KTIME")" = 6 ] || fail "stop point 1 is not after the row scroll"
-$PY tools/check_veranda.py "$OUT/scroll/dump.bin" "$OUT/golden/screen1.txt" "$ROM" \
+$PY tools/check_veranda.py "$OUT/scroll/dump.bin" "$OUT/golden/screen1.txt" "$ROM" lines \
 	|| fail "the screen after the row scroll differs from the host build's"
 ok "the screen after the row scroll equals the host build's"
 $PY "$SDK/tools/vram2png.py" --color "$OUT/scroll/dump.bin" "$OUT/scroll.png" 2>/dev/null || true
@@ -95,7 +95,7 @@ for d in "$OUT/host" "$OUT/sd"; do
 	grep -a -q "CALC DONE" "$d/console.txt" || fail "$d: the script did not end"
 	tr -d '\r' < "$d/console.txt" | grep -a -o -E "LOG$|^(CELL|CURSOR|SHEETS|DIRTY|WIDTH) .*" > "$d/cells.txt" || true
 	diff "$OUT/golden/cells.txt" "$d/cells.txt" > "$d/cells.diff" || { head "$d/cells.diff"; fail "$d: the cells differ from the host build's"; }
-	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden/golden.txt" "$ROM" || fail "$d: the screen differs from the host build's"
+	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden/golden.txt" "$ROM" lines || fail "$d: the screen differs from the host build's"
 	ok "$d: the cells and the last screen equal the host build's"
 done
 $PY "$SDK/tools/vram2png.py" --color "$OUT/host/dump.bin" "$OUT/screen.png" 2>/dev/null || true

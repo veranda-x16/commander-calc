@@ -5,7 +5,8 @@
  * queue, then repaints the grid once (as src/tools/veranda_play.c does
  * before its dump) and writes the screen: 57 lines (the Veranda grid's 80 x
  * 57, built with -DX16S_LOOK2: Veranda Look 2's colours) of "cc..." -- 80
- * characters, then a tab and 80 attribute bytes as hex. tools/
+ * characters, then a tab and 80 attribute bytes as hex, and as tools/
+ * veranda_golden2.c's: the bold, the borders and the grid lines' digits. tools/
  * check_veranda.py draws it with the X16 ROM's font and compares it with
  * Veranda's VRAM card for card.
  *
@@ -44,6 +45,12 @@ int main(void)
         printf("\t");
         for (x = 0; x < 80; ++x)
             putchar('0' + screen_host_bold(x, y));
+        printf("\t");
+        for (x = 0; x < 80; ++x)
+            putchar("0123456789ABCDEF"[screen_host_border(x, y) & 15]);
+        printf("\t");
+        for (x = 0; x < 80; ++x)
+            putchar('0' + screen_host_glines(x, y));
         printf("\n");
     }
     wb_display_text(2, 0, a3, 30);

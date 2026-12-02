@@ -22,6 +22,7 @@ ROWS   = 57                     ; the grid's rows
 .export _scr_papers
 .export _scr_voff, _scr_vn, _scr_vc, _scr_vp, _scr_va, _scr_vb, _scr_vpc, _scr_sbank
 .export _scr_ox, _scr_oy, _scr_on, _scr_op, _scr_by, _scr_bold, _screen_scroll
+.export _scr_drew, _scr_glfull
 .import _scr_line, _screen_font, _scr_bx, _scr_bbits, _screen_vborders
 .import popa, popax
 .importzp ptr1, ptr2, tmp1
@@ -43,6 +44,10 @@ _scr_on:    .res 1
 _scr_op:    .res 1
 _scr_by:    .res 1              ; the kept borders' row (screen_border)
 _scr_bold:  .res 1              ; PutCards' flags: 2 bold
+_scr_drew:  .res 1              ; not 0: scr_out drew cards (the grid lines'
+_scr_glfull: .res 1             ; gl_row clears it); not 0: the screen was
+				; cleared (scr_reset: the grid lines' dots
+				; all to be drawn again, gridln_veranda.s)
 here:       .res 1
 attr:       .res 1              ; the colour (color_t) of the run
 scy0:       .res 1              ; screen_scroll's rows and direction
@@ -154,6 +159,7 @@ _scr_out:
 	lda #>_scr_line
 	adc #0
 	sta r0H
+	sta _scr_drew           ; (not 0)
 	lda #<(_screen_font - $100)
 	sta r1L
 	lda #>(_screen_font - $100)
@@ -483,6 +489,8 @@ _scr_reset:
 	jsr fill
 	pla
 	sta RAM_BANK
+	lda #1
+	sta _scr_glfull
 @r:	rts
 fill:	ldx #$A0                ; $A000-$B2FF (80 x 59 = $1270 bytes and more)
 	stz ptr1

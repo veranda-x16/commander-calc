@@ -130,6 +130,19 @@ void screen_recolor(uint8_t x, uint8_t y, uint8_t len, color_t c);
  * its paper until it is drawn again). */
 void screen_scroll(uint8_t y0, uint8_t y1, uint8_t up);
 
+/* Grid lines (View > Grid lines; Veranda Calc and the host build's model
+ * of it, ui/grid_rows.c): light dotted lines between the cells, so their
+ * edges show on the white paper. 1 on (the default), 0 off, for the
+ * program's session (Veranda Calc keeps no settings file). Each data
+ * row's cells get them after they are drawn (grid_rows.c's gl_row): one
+ * dot in four along every cell card's bottom pixel row (SCREEN_G_B), and
+ * down the left pixel column of each column's first card (SCREEN_G_L); a
+ * cell's own borders are drawn before them and stay as they are. Veranda:
+ * in its 1 bpp bitmap (platform/gridln_veranda.s). Not in the X16 build. */
+#define SCREEN_G_B      0x01
+#define SCREEN_G_L      0x02
+extern uint8_t scr_glines;
+
 #ifdef X16S_HOST
 /* Test hooks: the rendered contents, as text. */
 void        screen_host_init(uint8_t cols, uint8_t rows);
@@ -137,6 +150,11 @@ const char *screen_host_row(uint8_t y);
 color_t     screen_host_color(uint8_t x, uint8_t y);
 uint8_t     screen_host_bold(uint8_t x, uint8_t y);    /* drawn bold */
 uint8_t     screen_host_border(uint8_t x, uint8_t y);
+/* grid lines: SCREEN_G_* added at (x, y) (grid_rows.c's gl_row); what a
+ * character position shows (a character drawn there takes them away, as
+ * Veranda's PutCards does) */
+void        screen_host_gline(uint8_t x, uint8_t y, uint8_t bits);
+uint8_t     screen_host_glines(uint8_t x, uint8_t y);
 #endif
 
 #endif /* X16S_SCREEN_H */

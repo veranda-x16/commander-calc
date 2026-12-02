@@ -403,12 +403,28 @@ err_t x16s_save(const char *name)
         return e;
     }
 
-    /* Only now is the previous file expendable. */
-    file_remove(name);                  /* absent is fine */
-    e = file_rename(X16S_TMP, name);
-    if (e != ERR_OK) {
-        file_remove(X16S_TMP);
-        return e;
+    /* (Veranda's V640) The previous file is renamed aside, not deleted,
+       until the new one has its name: deleting it first lost both when
+       the rename then failed (a name long enough to cut the card's rename
+       command, a full directory). On a failure the previous file is put
+       back, and the new one stays X16S_TMP: nothing is deleted. */
+    {
+        uint8_t had;
+        file_remove(X16S_BAK);          /* (an earlier save's, if one went wrong) */
+        had = file_rename(name, X16S_BAK) == ERR_OK;    /* (none: a new file) */
+        e = file_rename(X16S_TMP, name);
+        if (e != ERR_OK) {
+            if (had)
+                file_rename(X16S_BAK, name);
+            return e;
+        }
+        if (had && file_remove(X16S_BAK) != ERR_OK) {
+            /* the previous file would not go (read-only): it stays the
+               file, the new one X16S_TMP */
+            file_rename(name, X16S_TMP);
+            file_rename(X16S_BAK, name);
+            return ERR_IO;
+        }
     }
 
     (wb_dirty = 0);

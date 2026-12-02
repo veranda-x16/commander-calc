@@ -8,7 +8,8 @@
 #    stop points 1-3 (the bar, line and pie charts on screen)
 # 2. the session, in x16emu headless: months and numbers typed, Chart >
 #    Bars, Line, Pie of B1:B5 (S on the pie writes CHART.BMP), a box round
-#    A2:B4 (Layout > Border), B1 bold. The host build plays the same session
+#    A2:B4 (Layout > Border) drawn with View > Grid lines off, the lines on
+#    again (the last screen has the grid's dots and the box), B1 bold. The host build plays the same session
 #    (tools/veranda_golden2.c, PLAY_SESSION 4).
 # 3. each chart is checked against the data (tools/check_veranda4.py: bar
 #    heights and patterns, the line's points, each slice's pattern);
@@ -85,7 +86,7 @@ whole() {   # dir
 	ok "$d: the cells equal the host build's"
 	[ -s "$d/CHART.BMP" ] || fail "$d: no CHART.BMP (S on the pie)"
 	$PY tools/check_veranda4.py bmp "$d/CHART.BMP" "$OUT/pie/dump.bin" || fail "$d: CHART.BMP"
-	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden/golden.txt" "$ROM" || fail "$d: the screen (the box's lines, bold) differs from the host build's"
+	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden/golden.txt" "$ROM" lines || fail "$d: the screen (the box's lines, bold) differs from the host build's"
 	cut -f4 "$OUT/golden/golden.txt" | grep -q "[1-9A-F]" || fail "the golden has no borders"
 	ok "$d: the screen equals the host build's, the box round A2:B4 drawn over the text"
 }

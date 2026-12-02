@@ -222,6 +222,7 @@ static void on_main(void)
         play2_log();
     }
 #endif
+    appUnsaved = wb_dirty ? 0x80 : 0;   /* (Veranda's V381: the desktop's Shut down asks; V649) */
     calc_idle = 1;                      /* idle (a test's script may go on) */
 }
 
@@ -233,19 +234,19 @@ int main(void)
 
     golden_init();
     if (ovl_init() == 0) {
-        say("CALC NO OVERLAYS");
+        say("CALC NO OVL");             /* (short: the test builds' main RAM is full) */
         return 0;
     }
     ovl_require(OVL_MENU);              /* the probe and start-up are in it */
     say(snprim_zp_probe() == 0 ? "ZP OK" : "ZP CHANGED");
-    ovl_require(OVL_CHARTOUT);          /* start-up's other half */
+    ovl_require(OVL_FREF);              /* start-up's other half */
     if (screen_init() != ERR_OK || vr_heap() != ERR_OK
         || wb_init() != ERR_OK || grid_init() != ERR_OK) {
-        say("CALC START FAILED");
+        say("CALC FAILED");
         EnterDeskTop();
     }
     STACK_FLOOR = CANARY;
-    ovl_require(OVL_CHARTOUT);          /* (wb_init, grid_init may map others) */
+    ovl_require(OVL_FREF);              /* (wb_init, grid_init may map others) */
     vr_status();                        /* start-up's: "<n> bytes free", the status */
     ovl_far21(look_start);              /* Veranda Look 2: before the menus */
     ovl_require(OVL_MENU);
@@ -264,7 +265,7 @@ int main(void)
 #endif
     say("CALC RUNNING");
     if (doc) {                          /* a document from the shell */
-        ovl_require(OVL_CHARTOUT);      /* (start-up's overlay) */
+        ovl_require(OVL_FREF);          /* (start-up's overlay) */
         doc = vr_doc();
         if (doc)
             after(grid_key(doc));

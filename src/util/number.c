@@ -131,6 +131,12 @@ err_t snum_pow(snum_t *acc, const snum_t *e)
     return ERR_OK;
 }
 
+#if defined(__CC65__) && defined(X16S_VERANDA)
+/* Veranda Calc: in OVL_FEVAL's bank, its one caller's (formula/eval.c's
+ * MOD; it calls only resident arithmetic): 160 bytes of the resident
+ * image, which the test builds had run out of (View > Grid lines) */
+#  pragma code-name (push, "OVERLAY4")
+#endif
 err_t snum_mod(snum_t *acc, const snum_t *b)
 {
     /* Excel's MOD: a - b*INT(a/b), so the result takes the divisor's sign. */
@@ -150,6 +156,9 @@ err_t snum_mod(snum_t *acc, const snum_t *b)
         return e;
     return snum_sub(acc, &q);
 }
+#if defined(__CC65__) && defined(X16S_VERANDA)
+#  pragma code-name (pop)
+#endif
 
 void snum_neg(snum_t *acc)
 {

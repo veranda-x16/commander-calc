@@ -26,6 +26,7 @@ static void teardown(void)
 {
     file_remove(WB);
     file_remove(X16S_TMP);
+    file_remove(X16S_BAK);
     bankmem_host_free();
 }
 
@@ -98,6 +99,18 @@ static void test_round_trip(void)
     CHECK_EQ(wb_cells()->cell_count, cells_before);
     CHECK_EQ(strpool_count(), strings_before);
     CHECK_EQ(styles_count(), styles_before);
+
+    /* (Veranda's V640) saved again, over the file: the old one renamed
+       X16S_BAK meanwhile and deleted after; nothing left beside it */
+    CHECK_EQ(x16s_save(WB), ERR_OK);
+    {
+        fstream_t f;
+        CHECK_EQ(file_open_read(&f, X16S_BAK), ERR_NOTFOUND);
+        CHECK_EQ(file_open_read(&f, X16S_TMP), ERR_NOTFOUND);
+    }
+    CHECK_EQ(wb_reset(), ERR_OK);
+    CHECK_EQ(x16s_open(WB), ERR_OK);
+    CHECK_EQ(wb_cells()->cell_count, cells_before);
     CHECK_EQ(wb_dirty, 0);
 
     disp(0, 0, buf); CHECK_STR(buf, "Name");

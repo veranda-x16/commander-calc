@@ -108,10 +108,13 @@ different part of the program.
 \section{Files the program creates}
 
 \begin{cctable}{File}{When}{1.6in}{3.22in}
-\fname{CMDRCALC.TMP} & During every save. Deleted, or renamed over your
-workbook, when the save finishes. If you find one lying about, a save was
-interrupted --- your previous workbook is intact and the temporary file can be
-deleted. \\
+\fname{\textasciitilde CALC.TMP} & During every save. Renamed to your workbook's name, or
+deleted, when the save finishes. If you find one lying about, a save did not
+finish: it may hold the newest copy of your work, so open it before you delete
+it. \\
+\fname{\textasciitilde BAK.TMP} & During a save: your previous workbook, while the new one
+takes its name. If you find one lying about, a save did not finish and it may
+be your previous workbook. \\
 \fname{CHART.BMP} & When \key{S} is pressed on a chart. Always that name, so
 each one overwrites the last. Chapter~\ref{ch:charting}. \\
 \end{cctable}

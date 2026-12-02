@@ -37,7 +37,7 @@ widths = {}
 
 RET, BS = 0x0D, 0x14
 # the menus (src/ui/vmenu_veranda.c): title, items
-CALC, FILE, EDIT, LAYOUT, DATA, CHART, SHEET = range(7)
+CALC, FILE, EDIT, VIEW, LAYOUT, DATA, CHART, SHEET = range(8)
 M = {
     'bold': (LAYOUT, 5, 0x9C), 'colw': (LAYOUT, 4, 0x9E), 'delrow': (LAYOUT, 1, 0xF9),
     'copy': (EDIT, 2, 0x03), 'paste': (EDIT, 3, 0x16), 'find': (EDIT, 6, 0x06),
@@ -47,6 +47,7 @@ M = {
     'border': (LAYOUT, 6, 0x9A), 'select': (EDIT, 1, 0x01),
     'quit': (FILE, 6, 0x10), 'about': (CALC, 0, 0), 'desk': (CALC, 1, 0x80), 'recalc': (DATA, 3, 0xFA),
     'bars': (CHART, 0, 0xFD), 'line': (CHART, 1, 0xFE), 'pie': (CHART, 2, 0xFF),
+    'grid': (VIEW, 0, 0xEF),
 }
 # dialog buttons (vdlg_veranda.h): x of each column's middle, y of the row
 BTN_Y = 192 + 72 + 8
@@ -222,6 +223,8 @@ def session2():
         rec(P, 'H', n)
         rec(P, 'W', 10)
         rec(H, 'H', n)
+    # View > Grid lines: off (the last screen without the grid's dots)
+    run(menu('grid'))
     return [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (4, 2), (5, 2), (2, 3)]
 
 
@@ -327,7 +330,8 @@ def session4():
     """phase C4: charts and borders. Months in A, numbers in B (one
     negative); Chart > Bars, Line and Pie of B from B1 (stop points 1, 2,
     3: the gate checks each picture), S on the pie writes CHART.BMP; then
-    a box (Layout > Border) round A2:B4 and bold B1."""
+    a box (Layout > Border) round A2:B4, drawn with View > Grid lines off
+    and the lines turned on again after it, and bold B1."""
     keys('Jan\rFeb\rMar\rApr\rMay\r')
     cell(0, 1)
     keys('12\r30\r-5\r22\r17\r')
@@ -343,7 +347,9 @@ def session4():
     cell(1, 0)                                  # A2, a block to B4
     run(menu('select'))                         # (Ctrl+A: the menu's, as the
     keys([0x11, 0x11, 0x1D])                    # ROM's $01 is F1 to Veranda)
-    run(menu('border'))
+    run(menu('grid'))                           # View > Grid lines off: the box
+    run(menu('border'))                         # drawn without them, then on
+    run(menu('grid'))                           # again: the dots with the box
     run(menu('select'))
     cell(0, 1)
     run(menu('bold'))

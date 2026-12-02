@@ -120,6 +120,7 @@ x16emu -rom rom.bin -fsroot . -prg CMDRCALC.PRG -run
 | **Data** | Sort up, Sort down, Undo sort, Recalc now, Auto recalc |
 | **Chart** | Bars, Line, Pie |
 | **Sheet** | Next, Previous, Add, Rename, Delete |
+| **View** (Veranda Calc only) | Grid lines |
 
 Keys: `F1` new, `F2` edit cell, `F3` open, `F4` save, `F5` undo, `F6` save as,
 `F7` import, `F8` export, `F9` quit, `F10` menu bar, `Ctrl+A` select,
@@ -127,6 +128,12 @@ Keys: `F1` new, `F2` edit cell, `F3` open, `F4` save, `F5` undo, `F6` save as,
 
 Everything on File and Edit has a key. Layout, Data, Chart and Sheet are
 reached through the menu bar.
+
+Veranda Calc, the build for the Veranda desktop (`make veranda`), has a
+**View** menu between Edit and Layout: **Grid lines** shows light dotted
+lines between the cells (on when it starts; `* Grid lines` while they are
+on) and turns them off and on again. The choice lasts for the session:
+Veranda Calc keeps no settings file.
 
 ### A note on the emulator's own keys
 

@@ -34,7 +34,8 @@
  * open; their formula cells are dropped, because there is nothing left to
  * rebuild them from. */
 #define X16S_VERSION 3
-#define X16S_TMP     "CMDRCALC.TMP"
+#define X16S_TMP     "~CALC.TMP"     /* (short: the card's rename command holds both names, Veranda's V640) */
+#define X16S_BAK     "~BAK.TMP"      /* the previous file while it is replaced */
 
 /* Save atomically: write a temporary file, verify it reads back with the
  * right checksum, and only then replace the target. A power cut or a full

@@ -51,7 +51,7 @@
 
 GAP     = 4
 HUNG    = 30000                 ; frames (500 s) busy without a pause: hung
-VM_X    = 103                   ; vmenu_veranda.h (checked in veranda_play2.c)
+VM_X    = 108                   ; vmenu_veranda.h (checked in veranda_play2.c)
 KBDBUF_PEEK = $FEBD
 
 .segment "DATA"
@@ -82,31 +82,27 @@ _play_hpeak: .byte 0            ; the most banks of the heap in use, sampled
 
 .segment "CODE"
 
-; resident: the clock around a command (main_veranda.c's timed)
+; resident: the clock around a command (main_veranda.c's timed); its
+; bytes from the first (which latches the rest), in loops: the resident
+; image is short
 _play_mark0:
-	lda EMU_CLOCK
-	sta kt
-	lda EMU_CLOCK+1
-	sta kt+1
-	lda EMU_CLOCK+2
-	sta kt+2
-	lda EMU_CLOCK+3
-	sta kt+3
+	ldx #0
+@m:	lda EMU_CLOCK,x
+	sta kt,x
+	inx
+	cpx #4
+	bne @m
 	rts
 _play_mark1:
-	lda EMU_CLOCK
+	ldx #0
 	sec
-	sbc kt
-	sta kt
-	lda EMU_CLOCK+1
-	sbc kt+1
-	sta kt+1
-	lda EMU_CLOCK+2
-	sbc kt+2
-	sta kt+2
-	lda EMU_CLOCK+3
-	sbc kt+3
-	sta kt+3
+@m:	lda EMU_CLOCK,x
+	sbc kt,x
+	sta kt,x
+	inx
+	txa                     ; (keeps the borrow)
+	eor #4
+	bne @m
 	rts
 
 ; resident: map overlay 20, play, put the bank back

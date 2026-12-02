@@ -43,6 +43,11 @@
  * tabs and the status bar, whose second card row (59) is the grid's last
  * row, blank but for a message.
  *
+ * Grid lines (View > Grid lines, scr_glines): ui/grid_rows.c has a data
+ * row's dots added once its cells are drawn (platform/gridln_veranda.s);
+ * scr_out tells it whether it drew anything (scr_drew) and scr_reset that
+ * the screen was cleared (scr_glfull: the dots to be drawn everywhere).
+ *
  * Colours: Veranda Look 2's palette (look_veranda.c sets it), an X16
  * colour as Look 2's nearest (shadow_veranda.s's scr_paper): white the
  * paper, the greys the chrome, the blues the selection colour. */
@@ -71,6 +76,7 @@ char scr_line[COLS];                    /* the run being drawn */
 static uint8_t bord_on;
 #define by scr_by
 uint8_t scr_bx, scr_blen, scr_bbits;    /* a cell's borders, until its text */
+uint8_t scr_glines = 1;                 /* View > Grid lines (screen.h) */
 #define bx    scr_bx
 #define blen  scr_blen
 #define bbits scr_bbits
@@ -86,9 +92,9 @@ extern uint8_t scr_sbank, scr_ox, scr_oy, scr_on, scr_op, scr_by, scr_bold;
 /* The ROM's ISO font into screen_font: at the start (screen_init), and
  * after the Open and Save dialog, whose BSS it holds meanwhile (in the
  * file dialog's overlay: ui/filedlg.c; screen_font_veranda.h). */
-/* Start-up, once: in the start-up overlay (OVL_CHARTOUT, which Veranda's
- * chart does without; main_veranda.c maps it first) */
-#pragma code-name (push, "OVERLAY16")
+/* Start-up, once: in the start-up overlay (OVL_FREF, which has room;
+ * main_veranda.c maps it first) */
+#pragma code-name (push, "OVERLAY17")
 #include "screen_font_veranda.h"
 err_t screen_init(void)
 {

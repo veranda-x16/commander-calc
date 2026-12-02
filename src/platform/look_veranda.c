@@ -192,22 +192,25 @@ static const char S_noda1[] = "No desk accessories";
 static const char S_noda2[] = "with the applications.";
 static const char S_cannot[] = "Cannot open";
 
-/* the applications' folder's desk accessories (DBGETFILES), the one
+/* the desk accessories of the applications' Office folder (DBGETFILES), the one
  * chosen run over Calc; back in Calc's folder after */
 void look_desk(void)
 {
     struct {
         uint8_t t[sizeof da_box];
-        char da[17];
+        char da[sizeof VR_DESKDIR];     /* (a folder's path, then its name) */
     } d;                                /* (the C stack: below $A000) */
     uint8_t r;
 
     memcpy(d.t, da_box, sizeof d.t);
-    strcpy(d.da, S_apps);               /* the applications' folder, else */
-    if (ChDir(d.da)) {                  /* Veranda's, else the top (vr_cd's */
-        strcpy(d.da, S_sys);            /* look_cd_path is the dialog's) */
-        if (ChDir(d.da))
-            ChDir(strcpy(d.da, S_root));
+    strcpy(d.da, VR_DESKDIR);           /* Office in the applications' */
+    if (ChDir(d.da)) {                  /* folder (Veranda's V491), else */
+        strcpy(d.da, S_apps);           /* the applications' folder, else */
+        if (ChDir(d.da)) {              /* Veranda's, else the top (vr_cd's */
+            strcpy(d.da, S_sys);        /* look_cd_path is the dialog's) */
+            if (ChDir(d.da))
+                ChDir(strcpy(d.da, S_root));
+        }
     }
     d.da[0] = 0;
     r5 = (unsigned)d.da;

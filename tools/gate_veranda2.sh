@@ -15,7 +15,8 @@
 #    Edit > Find (a dialog box, typed into with a backspace), Layout >
 #    Column width (its field changed, OK clicked), Sheet > Rename and Add,
 #    clicks on the tabs, Edit > Replace (two fields, then Yes and No for
-#    each match), Layout > Delete row (Yes), the wheel. Played by a scripted
+#    each match), Layout > Delete row (Yes), the wheel, View > Grid lines
+#    (off: the last screen has none of the grid's dots). Played by a scripted
 #    pointer and keyboard (Veranda's mouseSource, src/tools/veranda_play2.s)
 #    in x16emu, headless; on the host by tools/veranda_golden2.c as the X16
 #    build's code sees it.
@@ -106,7 +107,7 @@ check_run() {   # dir, picture
 	if [ -f "$VERANDA/tools/check_vera.py" ]; then
 		$PY "$VERANDA/tools/check_vera.py" "$d/dump.bin" 640x480 || fail "$d: the display does not show the bitmap"
 	fi
-	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden.txt" "$ROM" || fail "$d: the screen differs from the host build's"
+	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden.txt" "$ROM" nolines || fail "$d: the screen differs from the host build's (View > Grid lines off: no dots)"
 	$PY "$SDK/tools/vram2png.py" --color "$d/dump.bin" "$2" 2>/dev/null || true
 }
 

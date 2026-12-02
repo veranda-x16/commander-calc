@@ -82,7 +82,7 @@ check_run() {   # dir, picture
 	else
 		echo "SKIP  no Veranda tree ($VERANDA): check_vera.py"
 	fi
-	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden.txt" "$ROM" || fail "$d: the screen differs from the host build's"
+	$PY tools/check_veranda.py "$d/dump.bin" "$OUT/golden.txt" "$ROM" lines || fail "$d: the screen differs from the host build's"
 	$PY "$SDK/tools/vram2png.py" --color "$d/dump.bin" "$2" 2>/dev/null || true
 }
 

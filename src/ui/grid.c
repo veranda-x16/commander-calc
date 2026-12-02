@@ -88,6 +88,7 @@
 #define K_CALC_NOW   0xFA
 #define K_CALC_AUTO  0xFB
 #define K_FREEZE     0xFC
+#define K_GRIDLN     0xEF       /* View > Grid lines (Veranda Calc's menu) */
 
 /* The three chart commands, consecutive and in CHART_* order, so the type
  * is the difference and one test catches all three. Highest codes in the
@@ -1357,6 +1358,15 @@ again:
         grid_render_all();
         break;
     }
+
+#ifdef GRID_FAST
+    case K_GRIDLN:
+        /* On or off; the grid's rows take the dots on or off as they are
+         * drawn (grid_rows.c, screen.h's scr_glines) */
+        scr_glines ^= 1;
+        grid_render_all();
+        break;
+#endif
 
     case K_CALC_AUTO:
         /* Switching back to automatic recalculates at once if anything was

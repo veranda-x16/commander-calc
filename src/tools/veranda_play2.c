@@ -31,7 +31,7 @@ extern uint8_t calc_heap_first, calc_heap_banks;
 #include "../platform/bankmem.h"
 void play_src(void);
 
-typedef char vm_x_is_103[(VM_X == 103) ? 1 : -1]; /* veranda_play2.s's VM_X */
+typedef char vm_x_is_108[(VM_X == 108) ? 1 : -1]; /* veranda_play2.s's VM_X */
 
 static char vstatus[] = "VERANDA CALC";  /* resident: the grid keeps the pointer */
 
